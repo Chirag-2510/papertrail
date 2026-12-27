@@ -3,4 +3,6 @@ import os
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 EMBEDDING_DIMENSIONS = int(os.getenv("EMBEDDING_DIMENSIONS", "384"))
+EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "hash")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 

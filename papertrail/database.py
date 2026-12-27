@@ -18,6 +18,8 @@ class DocumentRecord(Base):
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
     filename: Mapped[str] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(String(20), default="processing")
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

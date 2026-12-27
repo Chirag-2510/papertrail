@@ -10,10 +10,11 @@ This repository is being built as an interview-ready backend project: clean boun
 - Split pages into overlapping chunks
 - Search chunks with a deterministic lexical ranker
 - Ask a question and receive relevant excerpts with page citations
+- Return immediately with `processing`, `ready`, or `failed` document status
 - FastAPI OpenAPI documentation
 - Unit tests for chunking and retrieval
 
-The lexical ranker is intentional for the first milestone. It keeps the project runnable without an API key or model download. The repository now also includes a PostgreSQL/pgvector persistence layer and a replaceable embedding-provider interface. The local hash provider is deterministic for development; it is deliberately documented as a bridge to a real embedding model.
+The default hash provider is deterministic for development. For semantic embeddings, install the ML extra and set `EMBEDDING_PROVIDER=sentence-transformers`. PDF extraction and embedding now run as a background task, so the upload request does not wait for processing.
 
 ## Run locally
 
@@ -32,6 +33,13 @@ To run PostgreSQL with pgvector:
 docker compose up --build
 ```
 
+For semantic embeddings, install the optional model dependency and select the provider:
+
+```bash
+pip install -e '.[ml]'
+EMBEDDING_PROVIDER=sentence-transformers uvicorn papertrail.main:app --reload
+```
+
 ## Test
 
 ```bash
@@ -45,7 +53,7 @@ pytest
 - [x] Unit tests and typed service boundaries
 - [x] PostgreSQL + pgvector persistence layer
 - [x] Replaceable embedding-provider interface
-- [ ] Background ingestion jobs
+- [x] Background PDF ingestion with status tracking
 - [ ] Authentication and document ownership
 - [ ] LLM answer generation with citation validation
 - [ ] Docker Compose, CI, metrics, and latency benchmarks
