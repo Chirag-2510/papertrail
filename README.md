@@ -13,7 +13,7 @@ This repository is being built as an interview-ready backend project: clean boun
 - FastAPI OpenAPI documentation
 - Unit tests for chunking and retrieval
 
-The lexical ranker is intentional for the first milestone. It keeps the project runnable without an API key or model download. The embedding provider will be added behind the same interface in the next milestone.
+The lexical ranker is intentional for the first milestone. It keeps the project runnable without an API key or model download. The repository now also includes a PostgreSQL/pgvector persistence layer and a replaceable embedding-provider interface. The local hash provider is deterministic for development; it is deliberately documented as a bridge to a real embedding model.
 
 ## Run locally
 
@@ -26,6 +26,12 @@ uvicorn papertrail.main:app --reload
 
 Open <http://127.0.0.1:8000/docs> for the API.
 
+To run PostgreSQL with pgvector:
+
+```bash
+docker compose up --build
+```
+
 ## Test
 
 ```bash
@@ -37,7 +43,8 @@ pytest
 - [x] PDF ingestion and page-aware chunking
 - [x] Search and cited retrieval endpoint
 - [x] Unit tests and typed service boundaries
-- [ ] PostgreSQL + pgvector persistence
+- [x] PostgreSQL + pgvector persistence layer
+- [x] Replaceable embedding-provider interface
 - [ ] Background ingestion jobs
 - [ ] Authentication and document ownership
 - [ ] LLM answer generation with citation validation
