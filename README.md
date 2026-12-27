@@ -11,6 +11,8 @@ This repository is being built as an interview-ready backend project: clean boun
 - Search chunks with a deterministic lexical ranker
 - Ask a question and receive relevant excerpts with page citations
 - Return immediately with `processing`, `ready`, or `failed` document status
+- Protect documents with bearer-token authentication and per-user ownership
+- Generate answers through an extractive or OpenAI provider with citation validation
 - FastAPI OpenAPI documentation
 - Unit tests for chunking and retrieval
 
@@ -40,6 +42,17 @@ pip install -e '.[ml]'
 EMBEDDING_PROVIDER=sentence-transformers uvicorn papertrail.main:app --reload
 ```
 
+Authentication and LLM configuration:
+
+```bash
+export JWT_SECRET='use-a-long-random-secret'
+export LLM_PROVIDER=extractive  # use openai when OPENAI_API_KEY is configured
+export OPENAI_API_KEY='your-key'
+export OPENAI_MODEL='gpt-4o-mini'
+```
+
+Register first, then send the returned token as `Authorization: Bearer <token>` to upload, list, and ask about documents. The OpenAI provider is instructed to return page numbers, and PaperTrail discards citations that were not present in the retrieved evidence.
+
 ## Test
 
 ```bash
@@ -54,8 +67,8 @@ pytest
 - [x] PostgreSQL + pgvector persistence layer
 - [x] Replaceable embedding-provider interface
 - [x] Background PDF ingestion with status tracking
-- [ ] Authentication and document ownership
-- [ ] LLM answer generation with citation validation
+- [x] Authentication and document ownership
+- [x] LLM answer generation with citation validation
 - [ ] Docker Compose, CI, metrics, and latency benchmarks
 
 ## Project layout

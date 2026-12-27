@@ -13,10 +13,23 @@ class Base(DeclarativeBase):
     pass
 
 
+class UserRecord(Base):
+    __tablename__ = "users"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(256))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+    documents: Mapped[list["DocumentRecord"]] = relationship(back_populates="owner")
+
+
 class DocumentRecord(Base):
     __tablename__ = "documents"
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
+    owner_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     filename: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(String(20), default="processing")
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -26,6 +39,7 @@ class DocumentRecord(Base):
     chunks: Mapped[list["ChunkRecord"]] = relationship(
         back_populates="document", cascade="all, delete-orphan"
     )
+    owner: Mapped[UserRecord] = relationship(back_populates="documents")
 
 
 class ChunkRecord(Base):
