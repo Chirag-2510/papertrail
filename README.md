@@ -13,6 +13,7 @@ This repository is being built as an interview-ready backend project: clean boun
 - Return immediately with `processing`, `ready`, or `failed` document status
 - Protect documents with bearer-token authentication and per-user ownership
 - Generate answers through an extractive or OpenAI provider with citation validation
+- Expose health, request-duration, and Prometheus-compatible metrics
 - FastAPI OpenAPI documentation
 - Unit tests for chunking and retrieval
 
@@ -34,6 +35,8 @@ To run PostgreSQL with pgvector:
 ```bash
 docker compose up --build
 ```
+
+The container runs `alembic upgrade head` before starting the API. For a local database, run the same migration explicitly with `DATABASE_URL=... alembic upgrade head`.
 
 For semantic embeddings, install the optional model dependency and select the provider:
 
@@ -69,7 +72,8 @@ pytest
 - [x] Background PDF ingestion with status tracking
 - [x] Authentication and document ownership
 - [x] LLM answer generation with citation validation
-- [ ] Docker Compose, CI, metrics, and latency benchmarks
+- [x] Database migrations, health checks, and request metrics
+- [ ] Latency benchmarks and load testing
 
 ## Project layout
 
@@ -78,11 +82,15 @@ papertrail/
 ├── papertrail/
 │   ├── api.py                 # HTTP routes and schemas
 │   ├── main.py                # application factory
+│   ├── auth.py                # password hashing and bearer tokens
+│   ├── database.py            # SQLAlchemy + pgvector models
+│   ├── metrics.py             # request metrics middleware
 │   └── services/
 │       ├── chunking.py        # page-aware text chunking
 │       ├── documents.py       # PDF extraction
 │       └── retrieval.py       # ranked retrieval and citations
 ├── tests/
+├── migrations/
 └── pyproject.toml
 ```
 
